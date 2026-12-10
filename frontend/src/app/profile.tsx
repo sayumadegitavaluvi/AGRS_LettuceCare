@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Modal,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
@@ -242,7 +243,10 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView
+      style={styles.container}
+      edges={["top", "bottom", "left", "right"]}
+    >
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F5F8F0"
@@ -581,7 +585,10 @@ export default function ProfileScreen() {
           style={styles.navItem}
           onPress={() => router.replace("/riwayat")}
         >
-          <Text style={styles.navIcon}>◷</Text>
+          <View style={styles.historyClock}>
+            <View style={styles.historyClockMinute} />
+            <View style={styles.historyClockHour} />
+          </View>
           <Text style={styles.navText}>Riwayat</Text>
         </Pressable>
 
@@ -592,7 +599,7 @@ export default function ProfileScreen() {
           <Text style={styles.navTextActive}>Profil</Text>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -886,14 +893,15 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   bottomNav: {
+    height: 52,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
     backgroundColor: "#FFFFFF",
     borderTopWidth: 1,
     borderTopColor: "#E8EDE5",
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 1,
+    paddingBottom: 1,
   },
   navItem: {
     flex: 1,
@@ -903,8 +911,35 @@ const styles = StyleSheet.create({
   },
   navIcon: {
     color: "#91A49A",
-    fontSize: 25,
-    marginBottom: 3,
+    fontSize: 23,
+    marginBottom: 1,
+  },
+  historyClock: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: "#91A49A",
+    position: "relative",
+    marginBottom: 1,
+  },
+  historyClockMinute: {
+    position: "absolute",
+    width: 2,
+    height: 7,
+    left: 8,
+    top: 2,
+    borderRadius: 1,
+    backgroundColor: "#91A49A",
+  },
+  historyClockHour: {
+    position: "absolute",
+    width: 6,
+    height: 2,
+    left: 8,
+    top: 8,
+    borderRadius: 1,
+    backgroundColor: "#91A49A",
   },
   navText: {
     fontSize: 10,
@@ -912,12 +947,12 @@ const styles = StyleSheet.create({
   },
   activeNavIcon: {
     width: 31,
-    height: 27,
+    height: 25,
     borderRadius: 10,
     backgroundColor: "#E4F1DF",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 3,
+    marginBottom: 1,
   },
   activeNavIconText: {
     fontSize: 20,

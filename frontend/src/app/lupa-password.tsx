@@ -7,9 +7,13 @@ import {
   Pressable,
   Alert,
   Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useFocusedInputScroll } from "../hooks/useFocusedInputScroll";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 
@@ -18,6 +22,12 @@ import ConnectionModal from "../components/ConnectionModal";
 
 
 export default function LupaPasswordScreen() {
+  const { scrollRef, focusInput, blurInput, onLayout, onScroll, onContentSizeChange } = useFocusedInputScroll();
+  const emailInputRef = useRef<TextInput>(null);
+  const otpInputRef = useRef<TextInput>(null);
+  const newPasswordInputRef = useRef<TextInput>(null);
+  const confirmPasswordInputRef = useRef<TextInput>(null);
+
   // =========================
   // State
   // =========================
@@ -378,293 +388,323 @@ export default function LupaPasswordScreen() {
 
       {/* Content */}
 
-      <View style={styles.content}>
-
-        {/* Logo */}
-
-        <View style={styles.logoWrapper}>
-          <Image
-            source={require(
-              "../../assets/images/lettuce-logo.png"
-            )}
-            style={styles.logo}
-          />
-        </View>
-
-
-        {/* Title */}
-
-        <Text style={styles.title}>
-          {step === 1
-            ? "Lupa Password?"
-            : step === 2
-              ? "Verifikasi OTP"
-              : "Password Baru"}
-        </Text>
-
-
-        {/* Subtitle */}
-
-        <Text style={styles.subtitle}>
-          {step === 1
-            ? "Masukkan email akun LettuceCare kamu"
-            : step === 2
-              ? `Kode OTP telah dikirim ke\n${email}`
-              : "Buat password baru untuk akun kamu"}
-        </Text>
-
-
-        {/* Card */}
-
-        <View style={styles.card}>
-
-          {/* =========================
-              STEP 1
-              ========================= */}
-
-          {step === 1 && (
-            <>
-              <TextInput
-                placeholder="Email"
-                placeholderTextColor="#7A8F7D"
-                style={styles.input}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={!loading}
-              />
-
-              <Pressable
-                style={[
-                  styles.button,
-                  loading &&
-                    styles.buttonDisabled,
-                ]}
-                onPress={handleSendOTP}
-                disabled={loading}
-              >
-                <Text style={styles.buttonText}>
-                  {loading
-                    ? "Mengirim..."
-                    : "Kirim OTP"}
-                </Text>
-              </Pressable>
-            </>
-          )}
-
-
-          {/* =========================
-              STEP 2
-              ========================= */}
-
-          {step === 2 && (
-            <>
-              <TextInput
-                placeholder="Masukkan 6 digit OTP"
-                placeholderTextColor="#7A8F7D"
-                style={[
-                  styles.input,
-                  styles.otpInput,
-                ]}
-                value={otp}
-                onChangeText={(text) =>
-                  setOtp(
-                    text
-                      .replace(/\D/g, "")
-                      .slice(0, 6)
-                  )
-                }
-                keyboardType="number-pad"
-                maxLength={6}
-                editable={!loading}
-              />
-
-              <Pressable
-                style={[
-                  styles.button,
-                  loading &&
-                    styles.buttonDisabled,
-                ]}
-                onPress={handleVerifyOTP}
-                disabled={loading}
-              >
-                <Text style={styles.buttonText}>
-                  {loading
-                    ? "Memverifikasi..."
-                    : "Verifikasi OTP"}
-                </Text>
-              </Pressable>
-            </>
-          )}
-
-
-          {/* =========================
-              STEP 3
-              ========================= */}
-
-          {step === 3 && (
-            <>
-              {/* Password baru */}
-
-              <View
-                style={[
-                  styles.input,
-                  styles.passwordContainer,
-                ]}
-              >
-                <TextInput
-                  placeholder="Password Baru"
-                  placeholderTextColor="#7A8F7D"
-                  secureTextEntry={
-                    !showPassword
-                  }
-                  style={
-                    styles.passwordInput
-                  }
-                  value={newPassword}
-                  onChangeText={
-                    setNewPassword
-                  }
-                  autoCapitalize="none"
-                  editable={!loading}
-                  returnKeyType="next"
-                />
-
-                <Pressable
-                  onPress={() =>
-                    setShowPassword(
-                      (prev) => !prev
-                    )
-                  }
-                  disabled={loading}
-                  style={styles.eyeButton}
-                >
-                  <SymbolView
-                    name={
-                      showPassword
-                        ? {
-                            ios: "eye.slash",
-                            android:
-                              "visibility_off",
-                            web: "visibility_off",
-                          }
-                        : {
-                            ios: "eye",
-                            android:
-                              "visibility",
-                            web: "visibility",
-                          }
-                    }
-                    size={22}
-                    tintColor="#355A42"
-                  />
-                </Pressable>
-              </View>
-
-
-              {/* Konfirmasi password */}
-
-              <View
-                style={[
-                  styles.input,
-                  styles.passwordContainer,
-                ]}
-              >
-                <TextInput
-                  placeholder="Konfirmasi Password"
-                  placeholderTextColor="#7A8F7D"
-                  secureTextEntry={
-                    !showConfirmPassword
-                  }
-                  style={
-                    styles.passwordInput
-                  }
-                  value={
-                    confirmPassword
-                  }
-                  onChangeText={
-                    setConfirmPassword
-                  }
-                  autoCapitalize="none"
-                  editable={!loading}
-                  onSubmitEditing={() =>
-                    Keyboard.dismiss()
-                  }
-                  returnKeyType="done"
-                />
-
-                <Pressable
-                  onPress={() =>
-                    setShowConfirmPassword(
-                      (prev) => !prev
-                    )
-                  }
-                  disabled={loading}
-                  style={styles.eyeButton}
-                >
-                  <SymbolView
-                    name={
-                      showConfirmPassword
-                        ? {
-                            ios: "eye.slash",
-                            android:
-                              "visibility_off",
-                            web: "visibility_off",
-                          }
-                        : {
-                            ios: "eye",
-                            android:
-                              "visibility",
-                            web: "visibility",
-                          }
-                    }
-                    size={22}
-                    tintColor="#355A42"
-                  />
-                </Pressable>
-              </View>
-
-
-              <Pressable
-                style={[
-                  styles.button,
-                  loading &&
-                    styles.buttonDisabled,
-                ]}
-                onPress={
-                  handleResetPassword
-                }
-                disabled={loading}
-              >
-                <Text style={styles.buttonText}>
-                  {loading
-                    ? "Menyimpan..."
-                    : "Ubah Password"}
-                </Text>
-              </Pressable>
-            </>
-          )}
-
-
-          {/* Kembali */}
-
-          <Pressable
-            onPress={handleBack}
-            disabled={loading}
-            style={styles.backButton}
+      <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
+        <KeyboardAvoidingView style={styles.safeArea} behavior="padding">
+          <ScrollView
+            ref={scrollRef}
+            onLayout={onLayout}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            onContentSizeChange={onContentSizeChange}
+            style={styles.safeArea}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            scrollsChildToFocus
+            showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.backText}>
-              {step === 1
-                ? "Kembali ke Login"
-                : "Kembali"}
-            </Text>
-          </Pressable>
+            <View style={styles.content}>
 
-        </View>
-      </View>
+              {/* Logo */}
 
+              <View style={styles.logoWrapper}>
+                <Image
+                  source={require(
+                    "../../assets/images/lettuce-logo.png"
+                  )}
+                  style={styles.logo}
+                />
+              </View>
+
+
+              {/* Title */}
+
+              <Text style={styles.title}>
+                {step === 1
+                  ? "Lupa Password?"
+                  : step === 2
+                    ? "Verifikasi OTP"
+                    : "Password Baru"}
+              </Text>
+
+
+              {/* Subtitle */}
+
+              <Text style={styles.subtitle}>
+                {step === 1
+                  ? "Masukkan email akun LettuceCare kamu"
+                  : step === 2
+                    ? `Kode OTP telah dikirim ke\n${email}`
+                    : "Buat password baru untuk akun kamu"}
+              </Text>
+
+
+              {/* Card */}
+
+              <View style={styles.card}>
+
+                {/* =========================
+                    STEP 1
+                    ========================= */}
+
+                {step === 1 && (
+                  <>
+                    <TextInput
+                      ref={emailInputRef}
+                      onFocus={() => focusInput(emailInputRef.current)}
+                      onBlur={() => blurInput(emailInputRef.current)}
+                      placeholder="Email"
+                      placeholderTextColor="#7A8F7D"
+                      style={styles.input}
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={!loading}
+                    />
+
+                    <Pressable
+                      style={[
+                        styles.button,
+                        loading &&
+                          styles.buttonDisabled,
+                      ]}
+                      onPress={handleSendOTP}
+                      disabled={loading}
+                    >
+                      <Text style={styles.buttonText}>
+                        {loading
+                          ? "Mengirim..."
+                          : "Kirim OTP"}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+
+
+                {/* =========================
+                    STEP 2
+                    ========================= */}
+
+                {step === 2 && (
+                  <>
+                    <TextInput
+                      ref={otpInputRef}
+                      onFocus={() => focusInput(otpInputRef.current)}
+                      onBlur={() => blurInput(otpInputRef.current)}
+                      placeholder="Masukkan 6 digit OTP"
+                      placeholderTextColor="#7A8F7D"
+                      style={[
+                        styles.input,
+                        styles.otpInput,
+                      ]}
+                      value={otp}
+                      onChangeText={(text) =>
+                        setOtp(
+                          text
+                            .replace(/\D/g, "")
+                            .slice(0, 6)
+                        )
+                      }
+                      keyboardType="number-pad"
+                      maxLength={6}
+                      editable={!loading}
+                    />
+
+                    <Pressable
+                      style={[
+                        styles.button,
+                        loading &&
+                          styles.buttonDisabled,
+                      ]}
+                      onPress={handleVerifyOTP}
+                      disabled={loading}
+                    >
+                      <Text style={styles.buttonText}>
+                        {loading
+                          ? "Memverifikasi..."
+                          : "Verifikasi OTP"}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+
+
+                {/* =========================
+                    STEP 3
+                    ========================= */}
+
+                {step === 3 && (
+                  <>
+                    {/* Password baru */}
+
+                    <View
+                      style={[
+                        styles.input,
+                        styles.passwordContainer,
+                      ]}
+                    >
+                      <TextInput
+                        ref={newPasswordInputRef}
+                        onFocus={() => focusInput(newPasswordInputRef.current)}
+                        onBlur={() => blurInput(newPasswordInputRef.current)}
+                        placeholder="Password Baru"
+                        placeholderTextColor="#7A8F7D"
+                        secureTextEntry={
+                          !showPassword
+                        }
+                        style={
+                          styles.passwordInput
+                        }
+                        value={newPassword}
+                        onChangeText={
+                          setNewPassword
+                        }
+                        autoCapitalize="none"
+                        editable={!loading}
+                        returnKeyType="next"
+                      />
+
+                      <Pressable
+                        onPress={() =>
+                          setShowPassword(
+                            (prev) => !prev
+                          )
+                        }
+                        disabled={loading}
+                        style={styles.eyeButton}
+                      >
+                        <SymbolView
+                          name={
+                            showPassword
+                              ? {
+                                  ios: "eye.slash",
+                                  android:
+                                    "visibility_off",
+                                  web: "visibility_off",
+                                }
+                              : {
+                                  ios: "eye",
+                                  android:
+                                    "visibility",
+                                  web: "visibility",
+                                }
+                          }
+                          size={22}
+                          tintColor="#355A42"
+                        />
+                      </Pressable>
+                    </View>
+
+
+                    {/* Konfirmasi password */}
+
+                    <View
+                      style={[
+                        styles.input,
+                        styles.passwordContainer,
+                      ]}
+                    >
+                      <TextInput
+                        ref={confirmPasswordInputRef}
+                        onFocus={() => focusInput(confirmPasswordInputRef.current)}
+                        onBlur={() => blurInput(confirmPasswordInputRef.current)}
+                        placeholder="Konfirmasi Password"
+                        placeholderTextColor="#7A8F7D"
+                        secureTextEntry={
+                          !showConfirmPassword
+                        }
+                        style={
+                          styles.passwordInput
+                        }
+                        value={
+                          confirmPassword
+                        }
+                        onChangeText={
+                          setConfirmPassword
+                        }
+                        autoCapitalize="none"
+                        editable={!loading}
+                        onSubmitEditing={() =>
+                          Keyboard.dismiss()
+                        }
+                        returnKeyType="done"
+                      />
+
+                      <Pressable
+                        onPress={() =>
+                          setShowConfirmPassword(
+                            (prev) => !prev
+                          )
+                        }
+                        disabled={loading}
+                        style={styles.eyeButton}
+                      >
+                        <SymbolView
+                          name={
+                            showConfirmPassword
+                              ? {
+                                  ios: "eye.slash",
+                                  android:
+                                    "visibility_off",
+                                  web: "visibility_off",
+                                }
+                              : {
+                                  ios: "eye",
+                                  android:
+                                    "visibility",
+                                  web: "visibility",
+                                }
+                          }
+                          size={22}
+                          tintColor="#355A42"
+                        />
+                      </Pressable>
+                    </View>
+
+
+                    <Pressable
+                      style={[
+                        styles.button,
+                        loading &&
+                          styles.buttonDisabled,
+                      ]}
+                      onPress={
+                        handleResetPassword
+                      }
+                      disabled={loading}
+                    >
+                      <Text style={styles.buttonText}>
+                        {loading
+                          ? "Menyimpan..."
+                          : "Ubah Password"}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+
+
+                {/* Kembali */}
+
+                <Pressable
+                  onPress={handleBack}
+                  disabled={loading}
+                  style={styles.backButton}
+                >
+                  <Text style={styles.backText}>
+                    {step === 1
+                      ? "Kembali ke Login"
+                      : "Kembali"}
+                  </Text>
+                </Pressable>
+
+              </View>
+            </View>
+
+
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
 
       {/* Connection Modal */}
 
@@ -717,11 +757,16 @@ const styles = StyleSheet.create({
       "rgba(234,247,232,0.25)",
   },
 
+  safeArea: { flex: 1 },
+
+  scrollContent: { flexGrow: 1 },
+
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 28,
+    paddingVertical: 20,
   },
 
   logoWrapper: {

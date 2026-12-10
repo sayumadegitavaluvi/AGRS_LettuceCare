@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ResultScreen() {
   const params = useLocalSearchParams<{
@@ -146,7 +147,10 @@ export default function ResultScreen() {
   }, [hasDetectionResult]);
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView
+      style={styles.screen}
+      edges={["top", "bottom", "left", "right"]}
+    >
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F5F8F1"
@@ -506,7 +510,7 @@ export default function ResultScreen() {
           </Text>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -6,16 +6,25 @@ import {
   TextInput,
   Pressable,
   ScrollView,
+  KeyboardAvoidingView,
   Alert,
   ActivityIndicator,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useFocusedInputScroll } from "../hooks/useFocusedInputScroll";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { API_URL } from "../utils/api";
 
 export default function RegisterScreen() {
+  const { scrollRef, focusInput, blurInput, onLayout, onScroll, onContentSizeChange } = useFocusedInputScroll();
+  const usernameInputRef = useRef<TextInput>(null);
+  const emailInputRef = useRef<TextInput>(null);
+  const passwordInputRef = useRef<TextInput>(null);
+  const confirmPasswordInputRef = useRef<TextInput>(null);
+
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -138,11 +147,7 @@ export default function RegisterScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      keyboardShouldPersistTaps="handled"
-    >
+    <View style={styles.container}>
       <Image
         source={require("../../assets/images/lettuce-login-bg.png")}
         style={styles.background}
@@ -150,206 +155,238 @@ export default function RegisterScreen() {
 
       <View style={styles.overlay} />
 
-      <View style={styles.content}>
-        <View style={styles.logoWrapper}>
-          <Image
-            source={require("../../assets/images/lettuce-logo.png")}
-            style={styles.logo}
-          />
-        </View>
+      <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
+        <KeyboardAvoidingView style={styles.safeArea} behavior="padding">
+          <ScrollView
+            ref={scrollRef}
+            onLayout={onLayout}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            onContentSizeChange={onContentSizeChange}
+            style={styles.safeArea}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            scrollsChildToFocus
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.content}>
+              <View style={styles.logoWrapper}>
+                <Image
+                  source={require("../../assets/images/lettuce-logo.png")}
+                  style={styles.logo}
+                />
+              </View>
 
-        <Text style={styles.title}>Buat Akun Baru</Text>
+              <Text style={styles.title}>Buat Akun Baru</Text>
 
-        <Text style={styles.subtitle}>
-          Daftar untuk mulai memantau kesehatan{"\n"}
-          tanaman selada kamu
-        </Text>
-
-        <View style={styles.card}>
-          <TextInput
-            placeholder="Username"
-            placeholderTextColor="#7A8F7D"
-            style={styles.input}
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!loading}
-          />
-
-          <TextInput
-            placeholder="Email"
-            placeholderTextColor="#7A8F7D"
-            keyboardType="email-address"
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!loading}
-          />
-
-          {/* Password dengan ikon mata */}
-          <View style={[styles.input, styles.passwordContainer]}>
-            <TextInput
-              placeholder="Password"
-              placeholderTextColor="#7A8F7D"
-              secureTextEntry={!showPassword}
-              style={styles.passwordInput}
-              value={password}
-              onChangeText={setPassword}
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!loading}
-            />
-            <Pressable
-              onPress={() => setShowPassword((prev) => !prev)}
-              disabled={loading}
-              style={styles.eyeButton}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-            >
-              <SymbolView
-                name={showPassword
-                  ? { ios: "eye.slash", android: "visibility_off", web: "visibility_off" }
-                  : { ios: "eye", android: "visibility", web: "visibility" }}
-                size={22}
-                tintColor="#355A42"
-              />
-            </Pressable>
-          </View>
-
-          {/* Ketentuan muncul saat pengguna mulai mengetik */}
-          {password.length > 0 && (
-            <View style={styles.passwordRules}>
-              <Text style={styles.rulesTitle}>
-                Ketentuan Password
+              <Text style={styles.subtitle}>
+                Daftar untuk mulai memantau kesehatan{"\n"}
+                tanaman selada kamu
               </Text>
 
-              {checks.map((item, index) => (
-                <View style={styles.ruleRow} key={index}>
-                  <Text
-                    style={[
-                      styles.ruleIcon,
-                      {
-                        color: item.valid ? "#238B45" : "#D93025",
-                      },
-                    ]}
-                  >
-                    {item.valid ? "✓" : "✕"}
-                  </Text>
+              <View style={styles.card}>
+                <TextInput
+                  ref={usernameInputRef}
+                  onFocus={() => focusInput(usernameInputRef.current)}
+                  onBlur={() => blurInput(usernameInputRef.current)}
+                  placeholder="Username"
+                  placeholderTextColor="#7A8F7D"
+                  style={styles.input}
+                  value={username}
+                  onChangeText={setUsername}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!loading}
+                />
 
-                  <Text
-                    style={[
-                      styles.ruleText,
-                      {
-                        color: item.valid ? "#238B45" : "#D93025",
-                      },
-                    ]}
+                <TextInput
+                  ref={emailInputRef}
+                  onFocus={() => focusInput(emailInputRef.current)}
+                  onBlur={() => blurInput(emailInputRef.current)}
+                  placeholder="Email"
+                  placeholderTextColor="#7A8F7D"
+                  keyboardType="email-address"
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!loading}
+                />
+
+                {/* Password dengan ikon mata */}
+                <View style={[styles.input, styles.passwordContainer]}>
+                  <TextInput
+                    ref={passwordInputRef}
+                    onFocus={() => focusInput(passwordInputRef.current)}
+                    onBlur={() => blurInput(passwordInputRef.current)}
+                    placeholder="Password"
+                    placeholderTextColor="#7A8F7D"
+                    secureTextEntry={!showPassword}
+                    style={styles.passwordInput}
+                    value={password}
+                    onChangeText={setPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    editable={!loading}
+                  />
+                  <Pressable
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    disabled={loading}
+                    style={styles.eyeButton}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                   >
-                    {item.label}
-                  </Text>
+                    <SymbolView
+                      name={showPassword
+                        ? { ios: "eye.slash", android: "visibility_off", web: "visibility_off" }
+                        : { ios: "eye", android: "visibility", web: "visibility" }}
+                      size={22}
+                      tintColor="#355A42"
+                    />
+                  </Pressable>
                 </View>
-              ))}
 
-              <Text
-                style={[
-                  styles.strengthText,
-                  {
-                    color: passwordIsStrong ? "#238B45" : "#D93025",
-                  },
-                ]}
-              >
-                {passwordIsStrong
-                  ? "Password kuat"
-                  : "Password belum memenuhi semua ketentuan"}
-              </Text>
+                {/* Ketentuan muncul saat pengguna mulai mengetik */}
+                {password.length > 0 && (
+                  <View style={styles.passwordRules}>
+                    <Text style={styles.rulesTitle}>
+                      Ketentuan Password
+                    </Text>
+
+                    {checks.map((item, index) => (
+                      <View style={styles.ruleRow} key={index}>
+                        <Text
+                          style={[
+                            styles.ruleIcon,
+                            {
+                              color: item.valid ? "#238B45" : "#D93025",
+                            },
+                          ]}
+                        >
+                          {item.valid ? "✓" : "✕"}
+                        </Text>
+
+                        <Text
+                          style={[
+                            styles.ruleText,
+                            {
+                              color: item.valid ? "#238B45" : "#D93025",
+                            },
+                          ]}
+                        >
+                          {item.label}
+                        </Text>
+                      </View>
+                    ))}
+
+                    <Text
+                      style={[
+                        styles.strengthText,
+                        {
+                          color: passwordIsStrong ? "#238B45" : "#D93025",
+                        },
+                      ]}
+                    >
+                      {passwordIsStrong
+                        ? "Password kuat"
+                        : "Password belum memenuhi semua ketentuan"}
+                    </Text>
+                  </View>
+                )}
+
+                {/* Konfirmasi password dengan ikon mata tersendiri */}
+                <View style={[styles.input, styles.passwordContainer]}>
+                  <TextInput
+                    ref={confirmPasswordInputRef}
+                    onFocus={() => focusInput(confirmPasswordInputRef.current)}
+                    onBlur={() => blurInput(confirmPasswordInputRef.current)}
+                    placeholder="Konfirmasi Password"
+                    placeholderTextColor="#7A8F7D"
+                    secureTextEntry={!showConfirmPassword}
+                    style={styles.passwordInput}
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    editable={!loading}
+                  />
+                  <Pressable
+                    onPress={() => setShowConfirmPassword((prev) => !prev)}
+                    disabled={loading}
+                    style={styles.eyeButton}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
+                  >
+                    <SymbolView
+                      name={showConfirmPassword
+                        ? { ios: "eye.slash", android: "visibility_off", web: "visibility_off" }
+                        : { ios: "eye", android: "visibility", web: "visibility" }}
+                      size={22}
+                      tintColor="#355A42"
+                    />
+                  </Pressable>
+                </View>
+
+                {confirmPassword.length > 0 && (
+                  <Text
+                    style={[
+                      styles.matchText,
+                      {
+                        color:
+                          password === confirmPassword
+                            ? "#238B45"
+                            : "#D93025",
+                      },
+                    ]}
+                  >
+                    {password === confirmPassword
+                      ? "✓ Password cocok"
+                      : "✕ Password belum cocok"}
+                  </Text>
+                )}
+
+                <Pressable
+                  style={[
+                    styles.registerButton,
+                    loading && styles.disabledButton,
+                  ]}
+                  onPress={handleRegister}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.registerText}>Register</Text>
+                  )}
+                </Pressable>
+
+                <Pressable
+                  onPress={() => router.push("/login")}
+                  disabled={loading}
+                >
+                  <Text style={styles.loginText}>
+                    Sudah punya akun? Login
+                  </Text>
+                </Pressable>
+              </View>
             </View>
-          )}
-
-          {/* Konfirmasi password dengan ikon mata tersendiri */}
-          <View style={[styles.input, styles.passwordContainer]}>
-            <TextInput
-              placeholder="Konfirmasi Password"
-              placeholderTextColor="#7A8F7D"
-              secureTextEntry={!showConfirmPassword}
-              style={styles.passwordInput}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!loading}
-            />
-            <Pressable
-              onPress={() => setShowConfirmPassword((prev) => !prev)}
-              disabled={loading}
-              style={styles.eyeButton}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
-            >
-              <SymbolView
-                name={showConfirmPassword
-                  ? { ios: "eye.slash", android: "visibility_off", web: "visibility_off" }
-                  : { ios: "eye", android: "visibility", web: "visibility" }}
-                size={22}
-                tintColor="#355A42"
-              />
-            </Pressable>
-          </View>
-
-          {confirmPassword.length > 0 && (
-            <Text
-              style={[
-                styles.matchText,
-                {
-                  color:
-                    password === confirmPassword
-                      ? "#238B45"
-                      : "#D93025",
-                },
-              ]}
-            >
-              {password === confirmPassword
-                ? "✓ Password cocok"
-                : "✕ Password belum cocok"}
-            </Text>
-          )}
-
-          <Pressable
-            style={[
-              styles.registerButton,
-              loading && styles.disabledButton,
-            ]}
-            onPress={handleRegister}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.registerText}>Register</Text>
-            )}
-          </Pressable>
-
-          <Pressable
-            onPress={() => router.push("/login")}
-            disabled={loading}
-          >
-            <Text style={styles.loginText}>
-              Sudah punya akun? Login
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-    </ScrollView>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#EAF7E8",
   },
+
+  safeArea: { flex: 1 },
 
   scrollContent: {
     flexGrow: 1,

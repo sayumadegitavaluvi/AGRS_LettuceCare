@@ -7,6 +7,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system/legacy";
@@ -374,7 +375,10 @@ export default function DetectScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView
+      style={styles.screen}
+      edges={["top", "bottom", "left", "right"]}
+    >
       <LinearGradient
         colors={["#F8FFF8", "#EFF8EF", "#EAF5EA"]}
         style={styles.backgroundGradient}
@@ -707,7 +711,7 @@ export default function DetectScreen() {
           </Text>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -790,7 +794,7 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     paddingHorizontal: 22,
-    paddingTop: 54,
+    paddingTop: 20,
     paddingBottom: 38,
   },
 

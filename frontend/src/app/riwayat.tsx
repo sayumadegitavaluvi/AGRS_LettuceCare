@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   Pressable,
   TextInput,
@@ -12,6 +11,8 @@ import {
   Modal,
   ActivityIndicator,
 } from "react-native";
+
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "../utils/api";
@@ -113,7 +114,7 @@ function mapHistory(item: HistoryResponse): RecordItem {
 
   return {
     id: String(item.id),
-    disease: healthy ? "Daun Sehat" : diagnosis,
+    disease: healthy ? "Healthy" : diagnosis,
     plantAge: item.plant_age?.trim() || null,
     plantCondition: item.plant_condition?.trim() || null,
     status: healthy ? "Sehat" : "Terinfeksi",
@@ -339,7 +340,10 @@ export default function RiwayatScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "bottom", "left", "right"]}
+    >
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F6F9F3"
@@ -590,7 +594,7 @@ export default function RiwayatScreen() {
 
                       <View style={styles.confidenceRow}>
                         <Text style={styles.confidenceLabel}>
-                          Akurasi AI
+                          Tingkat keyakinan AI
                         </Text>
 
                         <Text style={styles.confidenceValue}>
@@ -874,7 +878,7 @@ export default function RiwayatScreen() {
                   <View style={styles.accuracyPanel}>
                     <View style={styles.accuracyHeader}>
                       <Text style={styles.accuracyLabel}>
-                        Akurasi AI
+                        Tingkat keyakinan AI
                       </Text>
 
                       <Text style={styles.accuracyValue}>
@@ -976,7 +980,10 @@ export default function RiwayatScreen() {
 
           <View style={styles.navItem}>
             <View style={styles.activeNavIconBox}>
-              <Text style={styles.navIconActive}>◷</Text>
+              <View style={styles.historyClock}>
+                <View style={styles.historyClockMinute} />
+                <View style={styles.historyClockHour} />
+              </View>
             </View>
 
             <Text style={styles.navTextActive}>Riwayat</Text>
@@ -1430,37 +1437,58 @@ const styles = StyleSheet.create({
     marginTop: 23,
   },
   bottomNav: {
-    height: 72,
+    height: 52,
     backgroundColor: "#FFFFFF",
     borderTopWidth: 1,
     borderTopColor: "#E6ECE3",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    paddingBottom: 4,
+    paddingBottom: 1,
   },
   navItem: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
+    gap: 1,
   },
   navIcon: {
     color: "#93A397",
-    fontSize: 25,
+    fontSize: 23,
   },
   activeNavIconBox: {
     width: 37,
-    height: 29,
+    height: 26,
     borderRadius: 13,
     backgroundColor: "#E8F2E3",
     alignItems: "center",
     justifyContent: "center",
   },
-  navIconActive: {
-    color: "#286B43",
-    fontSize: 23,
-    fontWeight: "700",
+  historyClock: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: "#286B43",
+    position: "relative",
+  },
+  historyClockMinute: {
+    position: "absolute",
+    width: 2,
+    height: 7,
+    left: 8,
+    top: 2,
+    borderRadius: 1,
+    backgroundColor: "#286B43",
+  },
+  historyClockHour: {
+    position: "absolute",
+    width: 6,
+    height: 2,
+    left: 8,
+    top: 8,
+    borderRadius: 1,
+    backgroundColor: "#286B43",
   },
   navText: {
     color: "#8A998D",

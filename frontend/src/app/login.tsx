@@ -1,12 +1,17 @@
-import { View, Text, StyleSheet, Image, TextInput, Pressable, Alert, Keyboard } from "react-native";
-import { useCallback, useState } from "react";
+import { View, Text, StyleSheet, Image, TextInput, Pressable, Alert, Keyboard, KeyboardAvoidingView, ScrollView } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { useFocusedInputScroll } from "../hooks/useFocusedInputScroll";
 import { router, useFocusEffect } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiRequest } from "../utils/api";
 
 export default function LoginScreen() {
+  const { scrollRef, focusInput, blurInput, onLayout, onScroll, onContentSizeChange } = useFocusedInputScroll();
+  const emailInputRef = useRef<TextInput>(null);
+  const passwordInputRef = useRef<TextInput>(null);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -65,23 +70,40 @@ export default function LoginScreen() {
     <View style={styles.container}>
       <Image source={require("../../assets/images/lettuce-login-bg.png")} style={styles.background} />
       <View style={styles.overlay} />
-      <View style={styles.content}>
-        <View style={styles.logoWrapper}><Image source={require("../../assets/images/lettuce-logo.png")} style={styles.logo} /></View>
-        <Text style={styles.title}>Selamat Datang</Text>
-        <Text style={styles.subtitle}>Masuk untuk memantau kesehatan{"\n"}tanaman selada kamu</Text>
-        <View style={styles.card}>
-          <TextInput placeholder="Email" placeholderTextColor="#7A8F7D" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} editable={!loading} />
-          <View style={[styles.input, styles.passwordContainer]}>
-            <TextInput placeholder="Password" placeholderTextColor="#7A8F7D" secureTextEntry={!showPassword} style={styles.passwordInput} value={password} onChangeText={setPassword} autoCapitalize="none" editable={!loading} onSubmitEditing={Keyboard.dismiss} returnKeyType="done" />
-            <Pressable onPress={() => setShowPassword((value) => !value)} disabled={loading} style={styles.eyeButton} hitSlop={8} accessibilityRole="button" accessibilityLabel={showPassword ? "Sembunyikan password" : "Tampilkan password"}>
-              <SymbolView name={showPassword ? { ios: "eye.slash", android: "visibility_off", web: "visibility_off" } : { ios: "eye", android: "visibility", web: "visibility" }} size={22} tintColor="#355A42" />
-            </Pressable>
-          </View>
-          <Pressable style={[styles.loginButton, loading && styles.loginButtonDisabled]} onPress={() => void handleLogin()} disabled={loading}><Text style={styles.loginText}>{loading ? "Memproses..." : "Login"}</Text></Pressable>
-          <Pressable onPress={() => router.push("/lupa-password")} disabled={loading} style={styles.forgotButton}><Text style={styles.forgotText}>Lupa Password?</Text></Pressable>
-          <Pressable onPress={() => router.push("/register")} disabled={loading}><Text style={styles.registerText}>Belum punya akun? Buat Akun Baru</Text></Pressable>
-        </View>
-      </View>
+      <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
+        <KeyboardAvoidingView style={styles.safeArea} behavior="padding">
+          <ScrollView
+            ref={scrollRef}
+            onLayout={onLayout}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            onContentSizeChange={onContentSizeChange}
+            style={styles.safeArea}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            scrollsChildToFocus
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.content}>
+              <View style={styles.logoWrapper}><Image source={require("../../assets/images/lettuce-logo.png")} style={styles.logo} /></View>
+              <Text style={styles.title}>Selamat Datang</Text>
+              <Text style={styles.subtitle}>Masuk untuk memantau kesehatan{"\n"}tanaman selada kamu</Text>
+              <View style={styles.card}>
+                <TextInput ref={emailInputRef} onFocus={() => focusInput(emailInputRef.current)} onBlur={() => blurInput(emailInputRef.current)} placeholder="Email" placeholderTextColor="#7A8F7D" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} editable={!loading} />
+                <View style={[styles.input, styles.passwordContainer]}>
+                  <TextInput ref={passwordInputRef} onFocus={() => focusInput(passwordInputRef.current)} onBlur={() => blurInput(passwordInputRef.current)} placeholder="Password" placeholderTextColor="#7A8F7D" secureTextEntry={!showPassword} style={styles.passwordInput} value={password} onChangeText={setPassword} autoCapitalize="none" editable={!loading} onSubmitEditing={Keyboard.dismiss} returnKeyType="done" />
+                  <Pressable onPress={() => setShowPassword((value) => !value)} disabled={loading} style={styles.eyeButton} hitSlop={8} accessibilityRole="button" accessibilityLabel={showPassword ? "Sembunyikan password" : "Tampilkan password"}>
+                    <SymbolView name={showPassword ? { ios: "eye.slash", android: "visibility_off", web: "visibility_off" } : { ios: "eye", android: "visibility", web: "visibility" }} size={22} tintColor="#355A42" />
+                  </Pressable>
+                </View>
+                <Pressable style={[styles.loginButton, loading && styles.loginButtonDisabled]} onPress={() => void handleLogin()} disabled={loading}><Text style={styles.loginText}>{loading ? "Memproses..." : "Login"}</Text></Pressable>
+                <Pressable onPress={() => router.push("/lupa-password")} disabled={loading} style={styles.forgotButton}><Text style={styles.forgotText}>Lupa Password?</Text></Pressable>
+                <Pressable onPress={() => router.push("/register")} disabled={loading}><Text style={styles.registerText}>Belum punya akun? Buat Akun Baru</Text></Pressable>
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
       {showLogoutBanner && <View pointerEvents="none" accessibilityLiveRegion="polite" style={[styles.logoutSuccessBanner, { top: insets.top + 16 }]}>
         <View style={styles.logoutSuccessIcon}><Text style={styles.logoutSuccessCheck}>✓</Text></View>
         <View style={styles.logoutSuccessBody}><Text style={styles.logoutSuccessTitle}>Logout berhasil!</Text><Text style={styles.logoutSuccessText}>Kamu sudah keluar dari akun LettuceCare.</Text></View>
@@ -91,15 +113,17 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, backgroundColor: "#EAF7E8" },
+  safeArea: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
   background: { position: "absolute", width: "100%", height: "100%", resizeMode: "cover" },
   overlay: { position: "absolute", width: "100%", height: "100%", backgroundColor: "transparent" },
-  content: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 25 },
+  content: { flexGrow: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 25, paddingVertical: 20 },
   logoWrapper: { width: 100, height: 100, borderRadius: 30, backgroundColor: "#FFFFFF", justifyContent: "center", alignItems: "center", marginBottom: 20, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, elevation: 6 },
   logo: { width: 70, height: 70, resizeMode: "contain" },
   title: { fontSize: 36, fontWeight: "900", color: "#1E7A3B", textAlign: "center", marginBottom: 10 },
   subtitle: { fontSize: 16, fontWeight: "600", color: "#355A42", textAlign: "center", lineHeight: 24, marginBottom: 30 },
-  card: { width: 380, backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 30, padding: 28, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 15, elevation: 8 },
+  card: { width: "100%", maxWidth: 380, backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 30, padding: 28, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 15, elevation: 8 },
   input: { width: "100%", height: 55, borderRadius: 18, backgroundColor: "#EEF7EF", borderWidth: 1, borderColor: "#C8DEC8", paddingHorizontal: 20, fontSize: 16, color: "#333", marginBottom: 16 },
   passwordContainer: { flexDirection: "row", alignItems: "center", paddingRight: 8 },
   passwordInput: { flex: 1, height: "100%", minWidth: 0, fontSize: 16, color: "#333" },

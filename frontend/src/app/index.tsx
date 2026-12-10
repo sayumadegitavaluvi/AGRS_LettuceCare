@@ -4,7 +4,9 @@ import {
   StyleSheet,
   Image,
   Pressable,
+  ScrollView,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
 export default function SplashScreen() {
@@ -17,48 +19,54 @@ export default function SplashScreen() {
 
       <View style={styles.overlay} />
 
-      <View style={styles.content}>
-        <View style={styles.logoWrapper}>
-          <Image
-            source={require("../../assets/images/lettuce-logo.png")}
-            style={styles.logo}
-          />
-        </View>
+      <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
+        <ScrollView
+          style={styles.safeArea}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+            <View style={styles.logoWrapper}>
+              <Image
+                source={require("../../assets/images/lettuce-logo.png")}
+                style={styles.logo}
+              />
+            </View>
 
-        <Text style={styles.brand}>
-          LettuceCare
-        </Text>
+            <Text style={styles.brand}>
+              LettuceCare
+            </Text>
 
-        <Text style={styles.title}>
-          Deteksi Penyakit Selada{"\n"}
-          dengan Teknologi AI
-        </Text>
+            <Text style={styles.title}>
+              Deteksi Penyakit Selada{"\n"}
+              dengan Teknologi AI
+            </Text>
 
-        <Text style={styles.subtitle}>
-          Pantau kesehatan tanaman hidroponik{"\n"}
-          secara cepat dan mudah.
-        </Text>
+            <Text style={styles.subtitle}>
+              Pantau kesehatan tanaman hidroponik{"\n"}
+              secara cepat dan mudah.
+            </Text>
 
-        <View style={styles.buttonContainer}>
-          <Pressable
-            style={styles.loginButton}
-            onPress={() => router.push("/login")}
-          >
-            <Text style={styles.loginText}>Login</Text>
-          </Pressable>
+            <View style={styles.buttonContainer}>
+              <Pressable
+                style={styles.loginButton}
+                onPress={() => router.push("/login")}
+              >
+                <Text style={styles.loginText}>Login</Text>
+              </Pressable>
 
-          <Pressable
-            style={styles.registerButton}
-            onPress={() => router.push("/register")}
-          >
-            <Text style={styles.registerText}>Buat Akun Baru</Text>
-          </Pressable>
-        </View>
+              <Pressable
+                style={styles.registerButton}
+                onPress={() => router.push("/register")}
+              >
+                <Text style={styles.registerText}>Buat Akun Baru</Text>
+              </Pressable>
+            </View>
 
-        <Text style={styles.footer}>
-          Smart Farming • Artificial Intelligence
-        </Text>
-      </View>
+            <Text style={styles.footer}>
+              Smart Farming • Artificial Intelligence
+            </Text>
+        </ScrollView>
+      </SafeAreaView>
     </View>
   );
 }
@@ -66,7 +74,10 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#EAF7E8",
   },
+
+  safeArea: { flex: 1 },
 
   background: {
     position: "absolute",
@@ -83,10 +94,11 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 30,
+    paddingVertical: 20,
   },
 
   logoWrapper: {
@@ -180,8 +192,8 @@ const styles = StyleSheet.create({
   },
 
   footer: {
-    position: "absolute",
-    bottom: 35,
+    marginTop: 24,
+    textAlign: "center",
     fontSize: 13,
     color: "#55705C",
     fontWeight: "600",

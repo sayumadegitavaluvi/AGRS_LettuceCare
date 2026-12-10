@@ -6,9 +6,9 @@ import {
   Image,
   Pressable,
   ScrollView,
-  SafeAreaView,
   StatusBar,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router, type Href, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "../utils/api";
@@ -115,7 +115,10 @@ export default function HomeScreen() {
   }, [showLoginBanner]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "bottom", "left", "right"]}
+    >
       <StatusBar
         barStyle="dark-content"
         backgroundColor="#F8FBF7"
@@ -312,7 +315,10 @@ export default function HomeScreen() {
             style={styles.navItem}
             onPress={() => router.push("/riwayat")}
           >
-            <Text style={styles.navIcon}>◷</Text>
+            <View style={styles.historyClock}>
+              <View style={styles.historyClockMinute} />
+              <View style={styles.historyClockHour} />
+            </View>
             <Text style={styles.navText}>Riwayat</Text>
           </Pressable>
 
@@ -889,32 +895,32 @@ const styles = StyleSheet.create({
   },
 
   bottomNav: {
-    height: 76,
+    height: 52,
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
     borderTopWidth: 1,
     borderTopColor: "#EAF0E7",
     alignItems: "center",
     justifyContent: "space-around",
-    paddingBottom: 5,
+    paddingBottom: 1,
   },
 
   navItem: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
+    gap: 1,
   },
 
   navIconActive: {
     color: "#287C46",
-    fontSize: 29,
+    fontSize: 24,
     fontWeight: "700",
   },
 
   navIcon: {
     color: "#91A69B",
-    fontSize: 27,
+    fontSize: 24,
   },
 
   navTextActive: {
@@ -923,6 +929,32 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  historyClock: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: "#91A69B",
+    position: "relative",
+  },
+  historyClockMinute: {
+    position: "absolute",
+    width: 2,
+    height: 7,
+    left: 8,
+    top: 2,
+    borderRadius: 1,
+    backgroundColor: "#91A69B",
+  },
+  historyClockHour: {
+    position: "absolute",
+    width: 6,
+    height: 2,
+    left: 8,
+    top: 8,
+    borderRadius: 1,
+    backgroundColor: "#91A69B",
+  },
   navText: {
     color: "#83958B",
     fontSize: 11,
